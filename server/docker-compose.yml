@@ -1,0 +1,30 @@
+# fhir-ee-sync on the fhir.ee server. Usage (see server/README.md):
+#   docker compose -p fhir-ee -f /srv/fhir.ee/repo/server/docker-compose.yml \
+#     --env-file /etc/fhir-ee/sync.env up -d --build
+# /etc/fhir-ee/sync.env sets FHIRSYNC_UID and FHIRSYNC_GID (owner of /srv/fhir.ee) and optionally
+# BRANCH and INTERVAL.
+services:
+  sync:
+    build: ./sync
+    image: fhir-ee-sync:local
+    container_name: fhir-ee-sync
+    restart: unless-stopped
+    init: true
+    user: "${FHIRSYNC_UID:?set FHIRSYNC_UID}:${FHIRSYNC_GID:?set FHIRSYNC_GID}"
+    environment:
+      BRANCH: ${BRANCH:-main}
+      INTERVAL: ${INTERVAL:-300}
+    volumes:
+      - /srv/fhir.ee:/srv/fhir.ee
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for nginx reload requests from fhir-ee-sync
+
+[Path]
+PathChanged=/srv/fhir.ee/state/nginx-reload
+
+[Install]
+WantedBy=multi-user.target

@@ -14,3 +14,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Package feed matches publications/*/package-list.json
         run: python3 tools/gen_feed.py --check
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck server/sync/fhir-ee-sync.sh server/sync/loop.sh test/run.sh tools/migration/archive-legacy.sh
+
+  server:
+    # Sync + nginx end to end: restores the published sites from GitHub Releases, validates the
+    # nginx configuration and checks the routes.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: test/run.sh
+        run: test/run.sh

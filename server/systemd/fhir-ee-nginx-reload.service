@@ -1,0 +1,7 @@
+[Unit]
+Description=Validate and reload nginx after a fhir.ee configuration change
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nginx -t -q
+ExecStart=/bin/systemctl reload nginx
