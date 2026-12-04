@@ -95,6 +95,8 @@ jobs:
           # a local template (ig.ini "template = #name") must be trusted explicitly
           tpl="$(sed -n 's/^[[:space:]]*template[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p' ig/ig.ini | head -1)"
           [[ "$tpl" == \#* ]] && extra+=(-trust-template "$tpl")
+          # the publisher requires an existing package cache folder
+          mkdir -p ig/.fhir-package-cache
           docker run --rm -v "$PWD/ig:/ig" -v "$RUNNER_TEMP/publisher.jar:/publisher.jar:ro" -w /ig \
             "$PUBLISHER_IMAGE" \
             java -Xmx6g -jar /publisher.jar -ig /ig -publish "$PUBLISH_URL" \
