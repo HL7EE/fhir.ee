@@ -1,0 +1,88 @@
+{
+  "package-id": "ee.fhir.base",
+  "canonical": "https://fhir.ee/base",
+  "title": "Estonian Base Implementation Guide (EEBase)",
+  "introduction": "Estonian Base Implementation Guide supports HL7 FHIR Release 5.0 Resources, Data Types and Vocabulary.",
+  "list": [
+    {
+      "version": "current",
+      "desc": "Continuous Integration Build (latest in version control)",
+      "path": "https://ig.hl7.fhir.ee/ig-ee-base/",
+      "status": "ci-build",
+      "current": true
+    },
+    {
+      "version": "2.0.0",
+      "date": "2025-11-05",
+      "desc": "Trial use release 2.0.0",
+      "path": "https://fhir.ee/packages/ee-base/2.0.0/site",
+      "status": "trial-use",
+      "sequence": "STU 2",
+      "fhirversion": "5.0.0",
+      "current": true
+    },
+    {
+      "version": "1.3.0",
+      "date": "2025-10-13",
+      "desc": "Trial use release 1.3.0",
+      "path": "https://fhir.ee/packages/ee-base/1.3.0/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.2.1",
+      "date": "2025-09-12",
+      "desc": "Trial use release 1.2.1",
+      "path": "https://fhir.ee/packages/ee-base/1.2.1/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.2.0",
+      "date": "2025-09-09",
+      "desc": "Trial use release 1.2.0",
+      "path": "https://fhir.ee/packages/ee-base/1.2.0/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.1.3",
+      "date": "2025-06-19",
+      "desc": "Trial use release 1.1.3",
+      "path": "https://fhir.ee/packages/ee-base/1.1.3/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.1.2",
+      "date": "2025-06-18",
+      "desc": "Trial use release 1.1.2",
+      "path": "https://fhir.ee/packages/ee-base/1.1.2/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.1.1",
+      "date": "2024-07-30",
+      "desc": "Trial use release 1.1.1",
+      "path": "https://fhir.ee/packages/ee-base/1.1.1/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "1.1.0",
+      "date": "2024-07-21",
+      "desc": "Trial use release 1.1.0",
+      "path": "https://fhir.ee/packages/ee-base/1.1.0/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    }
+  ]
+}

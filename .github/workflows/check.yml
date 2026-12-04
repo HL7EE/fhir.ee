@@ -1,0 +1,16 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package feed matches publications/*/package-list.json
+        run: python3 tools/gen_feed.py --check

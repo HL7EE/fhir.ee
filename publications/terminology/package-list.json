@@ -1,0 +1,70 @@
+{
+  "package-id": "ee.fhir.terminology",
+  "canonical": "https://fhir.ee",
+  "title": "Estonian Terminology resources",
+  "introduction": "Estonian terminology resources. Deprecated: no new versions are published.",
+  "list": [
+    {
+      "version": "current",
+      "desc": "Continuous Integration Build (latest in version control)",
+      "path": "https://hl7ee.github.io/ig-ee-terminology/",
+      "status": "ci-build",
+      "current": true
+    },
+    {
+      "version": "1.0.0",
+      "date": "2025-06-19",
+      "desc": "Trial use release 1.0.0",
+      "path": "https://fhir.ee/packages/terminology/1.0.0/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0",
+      "current": true
+    },
+    {
+      "version": "0.2.3",
+      "date": "2025-06-18",
+      "desc": "Trial use release 0.2.3",
+      "path": "https://fhir.ee/packages/terminology/0.2.3/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "0.2.2",
+      "date": "2024-09-25",
+      "desc": "Trial use release 0.2.2",
+      "path": "https://fhir.ee/packages/terminology/0.2.2/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "0.2.1",
+      "date": "2024-07-30",
+      "desc": "Trial use release 0.2.1",
+      "path": "https://fhir.ee/packages/terminology/0.2.1/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "0.2.0",
+      "date": "2024-07-22",
+      "desc": "Trial use release 0.2.0",
+      "path": "https://fhir.ee/packages/terminology/0.2.0/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    },
+    {
+      "version": "0.0.1",
+      "date": "2024-07-19",
+      "desc": "Trial use release 0.0.1",
+      "path": "https://fhir.ee/packages/terminology/0.0.1/site",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0"
+    }
+  ]
+}
