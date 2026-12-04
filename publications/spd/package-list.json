@@ -1,0 +1,25 @@
+{
+  "package-id": "ee.fhir.spd",
+  "canonical": "https://fhir.ee/spd",
+  "title": "SPD - Service Provider Directory",
+  "introduction": "SPD - Service Provider Directory",
+  "list": [
+    {
+      "version": "current",
+      "desc": "Continuous Integration Build (latest in version control)",
+      "path": "https://build.fhir.org/ig/TEHIK-EE/ig-ee-spd/",
+      "status": "ci-build",
+      "current": true
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-04",
+      "desc": "Trial use release 1.0.0",
+      "path": "https://fhir.ee/spd/1.0.0",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0",
+      "current": true
+    }
+  ]
+}

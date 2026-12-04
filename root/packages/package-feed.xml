@@ -11,6 +11,16 @@
     <language>en</language>
     <ttl>600</ttl>
     <item>
+      <title>ee.fhir.spd#1.0.0</title>
+      <description>SPD - Service Provider Directory 1.0.0</description>
+      <link>https://fhir.ee/spd/1.0.0/package.tgz</link>
+      <guid isPermaLink="true">https://fhir.ee/spd/1.0.0/package.tgz</guid>
+      <dc:creator>HL7 Estonia</dc:creator>
+      <fhir:version>5.0.0</fhir:version>
+      <fhir:kind>IG</fhir:kind>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 +0000</pubDate>
+    </item>
+    <item>
       <title>ee.fhir.mpi#1.6.0</title>
       <description>Patsiendi üldandmete teenus / Master Patient Index 1.6.0</description>
       <link>https://fhir.ee/mpi/1.6.0/package.tgz</link>
