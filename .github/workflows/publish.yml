@@ -2,7 +2,7 @@ name: publish
 
 # Publishes one version of an IG listed in igs.yaml on https://fhir.ee.
 # Started by the publisher team (Actions -> publish -> Run workflow). Starting it is the publication
-# decision; there is no separate approval. See PUBLISHING.md, section 7.3.
+# decision; there is no separate approval. See README.md.
 #
 # dry-run (default): build and all gates, nothing is published; the built site is attached to the
 # run as an artifact for review. A branch is accepted as ref in a dry run, so a release can be
@@ -145,7 +145,7 @@ jobs:
             if [[ "${{ steps.verify.outputs.errs }}" != 0 ]]; then
               echo
               echo "> [!WARNING]"
-              echo "> ${{ steps.verify.outputs.errs }} QA errors. Review \`qa.html\` in the build artifact and decide before publishing (PUBLISHING.md, section 5.5.1)."
+              echo "> ${{ steps.verify.outputs.errs }} QA errors. Review \`qa.html\` in the build artifact and decide before publishing (README.md, Roles)."
             fi
           } >>"$GITHUB_STEP_SUMMARY"
 

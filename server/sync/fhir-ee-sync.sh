@@ -170,7 +170,7 @@ sync_www() {
 
 nginx_trigger() {
   local sum old
-  sum="$(cat "$repo"/server/nginx/*.conf "$repo"/locations/*.conf 2>/dev/null | sha256sum | cut -d' ' -f1)"
+  sum="$(cat "$repo"/server/nginx/*.conf | sha256sum | cut -d' ' -f1)"
   old="$(cat "$state/nginx.sha256" 2>/dev/null || true)"
   if [[ "$sum" != "$old" ]]; then
     echo "$sum" >"$state/nginx.sha256"

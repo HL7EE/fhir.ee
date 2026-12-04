@@ -1,12 +1,12 @@
 # fhir.ee server
 
 The server **pulls** everything it serves from this repository and its GitHub Releases. Nothing is
-edited by hand on the server. See [PUBLISHING.md](../PUBLISHING.md) for the overall process.
+edited by hand on the server. See [README.md](../README.md) for the overall process.
 
 | Part | File | Runs as |
 |---|---|---|
 | Sync, every 5 minutes | Docker container `fhir-ee-sync`: `docker-compose.yml`, `sync/Dockerfile`, `sync/loop.sh`, `sync/fhir-ee-sync.sh` | uid of `fhirsync` (unprivileged, read-only container, no capabilities; can only write `/srv/fhir.ee`) |
-| nginx routes | `nginx/fhir.ee.conf`, `nginx/fhir.ee.locations.conf`, `../locations/*.conf` | nginx |
+| nginx routes | `nginx/fhir.ee.conf`, `nginx/fhir.ee.locations.conf` | nginx |
 | nginx reload on config change | `systemd/fhir-ee-nginx-reload.{path,service}` | root (`nginx -t`, then reload) |
 
 ## Layout
@@ -31,7 +31,7 @@ edited by hand on the server. See [PUBLISHING.md](../PUBLISHING.md) for the over
 4. When `main` changed, builds a new `www.<commit>/` and switches the `www` symlink. The package
    feed is taken from git only when every site is in place; otherwise the previous feed stays, so
    the feed never announces a package that cannot be downloaded yet.
-5. When `server/nginx/*.conf` or `locations/*.conf` changed, touches `state/nginx-reload`.
+5. When `server/nginx/*.conf` changed, touches `state/nginx-reload`.
 
 The sync script runs from `repo/`, so changes to it take effect on the next run. Changes to
 `sync/Dockerfile`, `sync/loop.sh` or `docker-compose.yml` need a rebuild (`up -d --build`, see Operate).
@@ -47,7 +47,7 @@ It builds the sync image, runs it once against the working tree (assets come fro
 result with nginx 1.18 (the server's version) and checks the routes, including legacy URLs and the
 "broken site keeps the previous feed" case. CI runs the same test (`.github/workflows/check.yml`).
 
-## Install (one time, as root)
+## Install (one time, as root; done on hl7ee 2026-12-04)
 
 1. Docker (Ubuntu packages):
    ```sh
@@ -61,11 +61,8 @@ result with nginx 1.18 (the server's version) and checks the routes, including l
    install -d /etc/fhir-ee
    printf 'FHIRSYNC_UID=%s\nFHIRSYNC_GID=%s\nBRANCH=main\n' "$(id -u fhirsync)" "$(id -g fhirsync)" >/etc/fhir-ee/sync.env
    ```
-3. Frozen legacy sites (a copy; the old folders stay until cleanup):
-   ```sh
-   rsync -a /opt/fhir/fhir.ee/root/packages/ee-base /opt/fhir/fhir.ee/root/packages/mpi \
-            /opt/fhir/fhir.ee/root/packages/terminology /srv/fhir.ee/legacy/
-   ```
+3. Frozen legacy sites: `/srv/fhir.ee/legacy/{ee-base,mpi,terminology}/` (copied once from the old checkout
+   `/opt/fhir/fhir.ee/root/packages/`, which was removed afterwards; also in the offline backup).
 4. Repository and nginx reload watcher:
    ```sh
    sudo -u fhirsync git clone --depth 1 --branch main https://github.com/HL7EE/fhir.ee.git /srv/fhir.ee/repo
@@ -79,31 +76,11 @@ result with nginx 1.18 (the server's version) and checks the routes, including l
    docker logs -f fhir-ee-sync
    ```
 
-## Check before switching
+## Rollback
 
-Serve the new routes on a local port next to the live site:
-
-```sh
-cat >/etc/nginx/conf.d/fhir-preview.conf <<'EOF'
-server { listen 127.0.0.1:8081; server_name localhost;
-         include /srv/fhir.ee/repo/server/nginx/fhir.ee.locations.conf; }
-EOF
-nginx -t && systemctl reload nginx
-curl -sI http://127.0.0.1:8081/mpi/ ; curl -sI http://127.0.0.1:8081/packages/mpi/1.1.0/site/package.tgz
-```
-
-The same paths as in `test/run.sh` should answer the same way. Remove `fhir-preview.conf` afterwards.
-
-## Switch
-
-```sh
-mv /etc/nginx/conf.d/fhir.conf /root/fhir.conf.before-pipeline   # keep outside conf.d
-rm -f /etc/nginx/conf.d/fhir-preview.conf
-ln -s /srv/fhir.ee/repo/server/nginx/fhir.ee.conf /etc/nginx/conf.d/fhir.conf
-nginx -t && systemctl reload nginx
-```
-
-Rollback: put `/root/fhir.conf.before-pipeline` back as `/etc/nginx/conf.d/fhir.conf` and reload.
+The live config is the symlink `/etc/nginx/conf.d/fhir.conf -> /srv/fhir.ee/repo/server/nginx/fhir.ee.conf`
+(switched on 2026-12-04). To roll back a change, revert it in this repository; the sync pulls it and reloads nginx.
+`/root/fhir.conf.before-pipeline` is the pre-pipeline config, kept for reference only: the folders it served were removed.
 
 ## Operate
 

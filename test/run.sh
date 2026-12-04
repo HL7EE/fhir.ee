@@ -73,11 +73,15 @@ check /no-such-page.html                       404
 check /sid                                     301 /sid/
 check /sid/pid/est/ni                          200
 check /packages/package-feed.xml               200
-check /NamingSystem/ads                        301
+check /site.css                                200
+check /StructureDefinition/ee-patient          301 /packages/ee-base/ballot-2023-may/StructureDefinition-ee-patient.html
+check /CodeSystem/ee-ads                       404
+check /ValueSet/anything                       404
 # Published IGs (restored from GitHub Releases)
 check /mpi                                     301 /mpi/
 check /mpi/                                    200
-check /mpi/site/index.html                     200
+check /mpi/index.html                          200
+check /mpi/1.6.0/package.tgz                   200
 check /mpi/package-list.json                   200
 check /mpi/1.5.0                               301 /mpi/1.5.0/
 check /mpi/1.5.0/                              200

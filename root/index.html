@@ -2,45 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>HL7 Estonia FHIR Standard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    /* add your CSS styles here */
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fhir.ee – HL7 Estonia FHIR Implementation Guides</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="alternate" type="application/rss+xml" title="HL7 Estonia Packages" href="/packages/package-feed.xml">
 </head>
 <body>
   <header>
-    <h1>HL7 Estonia FHIR Standard</h1>
-    <nav>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#resources">Resources</a></li>
-        <li><a href="#contact">Contact Us</a></li>
-      </ul>
-    </nav>
+    <h1>fhir.ee</h1>
+    <p class="lead">Estonian FHIR Implementation Guides, published by HL7 Estonia.</p>
   </header>
   <main>
-    <section id="about">
-      <h2>About the FHIR Standard</h2>
-      <p>The Fast Healthcare Interoperability Resources (FHIR) standard is a modern format for exchanging healthcare data electronically. It is designed to be easy to implement and use, while also supporting a wide range of use cases.</p>
-      <p>The HL7 Estonia FHIR Standard is a customized implementation of FHIR that is specific to the needs of the Estonian healthcare system. It includes profiles and extensions that are tailored to Estonian healthcare data and workflows.</p>
-    </section>
-    <section id="resources">
-      <h2>Resources</h2>
-      <ul>
-        <li><a href="https://www.hl7.ee/fhir-standard">HL7 Estonia FHIR Standard Documentation</a></li>
-        <li><a href="https://www.hl7.org/fhir/">HL7 FHIR Standard Documentation</a></li>
-        <li><a href="https://www.hl7.ee/">HL7 Estonia Website</a></li>
-      </ul>
-    </section>
-    <section id="contact">
-      <h2>Contact Us</h2>
-      <p>If you have questions or feedback about the HL7 Estonia FHIR Standard, please email us at <a href="mailto:info@hl7.ee">info@hl7.ee</a>.</p>
-    </section>
+    <p>Every IG version published here is permanent: its pages and its FHIR package never change.
+      The canonical URL of an IG always shows its latest release.</p>
+
+    <h2>Implementation Guides</h2>
+    <table>
+      <tr><th>IG</th><th>Package</th><th>Published</th><th>Development build</th></tr>
+      <tr>
+        <td>Estonian Base</td><td><code>ee.fhir.base</code></td>
+        <td><a href="/base/">fhir.ee/base</a> · <a href="/base/package-list.json">versions</a></td>
+        <td><a href="https://ig.hl7.fhir.ee/ig-ee-base/">CI build</a></td>
+      </tr>
+      <tr>
+        <td>Master Patient Index</td><td><code>ee.fhir.mpi</code></td>
+        <td><a href="/mpi/">fhir.ee/mpi</a> · <a href="/mpi/package-list.json">versions</a></td>
+        <td><a href="https://github.tehik.ee/ig-ee-mpi/">CI build</a></td>
+      </tr>
+      <tr>
+        <td>Service Provider Directory</td><td><code>ee.fhir.spd</code></td>
+        <td class="muted">not yet published</td>
+        <td><a href="https://build.fhir.org/ig/TEHIK-EE/ig-ee-spd/">CI build</a></td>
+      </tr>
+      <tr>
+        <td>Terminology <span class="muted">(frozen)</span></td><td><code>ee.fhir.terminology</code></td>
+        <td><a href="/terminology/">fhir.ee/terminology</a> · <a href="/terminology/package-list.json">versions</a></td>
+        <td class="muted">–</td>
+      </tr>
+    </table>
+
+    <h2>Using the packages</h2>
+    <p>The packages are in the FHIR package registries (<a href="https://packages2.fhir.org">packages2.fhir.org</a>
+      and <a href="https://simplifier.net">Simplifier</a>), so tools find them by id and version, for example
+      <code>ee.fhir.base: 2.0.0</code> in <code>sushi-config.yaml</code>. Depend on published versions only;
+      development builds change at any time.
+      New versions are announced in the <a href="/packages/package-feed.xml">package feed</a>.</p>
+
+    <h2>Identifier systems</h2>
+    <p>Identifier system URIs such as <code>https://fhir.ee/sid/pid/est/ni</code> are described under
+      <a href="/sid/">fhir.ee/sid</a>.</p>
+
+    <h2>Contact</h2>
+    <p><a href="mailto:info@hl7.ee">info@hl7.ee</a> · <a href="https://www.hl7.ee/">HL7 Estonia</a> ·
+      <a href="https://github.com/HL7EE/fhir.ee">source of this site</a></p>
   </main>
-  <footer>
-    <p>&copy; 2023 HL7 Estonia</p>
-  </footer>
+  <footer>HL7 Estonia</footer>
 </body>
 </html>
-
