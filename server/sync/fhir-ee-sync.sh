@@ -17,7 +17,6 @@
 #
 # Environment:
 #   BASE        default /srv/fhir.ee
-#   REPO_URL    default https://github.com/HL7EE/fhir.ee.git
 #   BRANCH      default main
 #   GIT_UPDATE  default 1; 0 uses $BASE/repo as is (local testing)
 #   ASSET_URL_PREFIX  only assets below this URL are downloaded
@@ -30,7 +29,6 @@ main() {
   umask 022
 
   BASE="${BASE:-/srv/fhir.ee}"
-  REPO_URL="${REPO_URL:-https://github.com/HL7EE/fhir.ee.git}"
   BRANCH="${BRANCH:-main}"
   GIT_UPDATE="${GIT_UPDATE:-1}"
   ASSET_URL_PREFIX="${ASSET_URL_PREFIX:-https://github.com/HL7EE/fhir.ee/releases/download/}"
@@ -68,13 +66,10 @@ update_repo() {
   if [[ "$GIT_UPDATE" != 1 ]]; then
     return
   fi
-  if [[ ! -d "$repo/.git" ]]; then
-    git clone --quiet --depth 1 --branch "$BRANCH" "$REPO_URL" "$repo"
-  else
-    git -C "$repo" fetch --quiet --depth 1 origin "$BRANCH"
-    git -C "$repo" reset --quiet --hard FETCH_HEAD
-    git -C "$repo" clean --quiet -fdx
-  fi
+  # the clone itself is made by loop.sh, which runs this script from it
+  git -C "$repo" fetch --quiet --depth 1 origin "$BRANCH"
+  git -C "$repo" reset --quiet --hard FETCH_HEAD
+  git -C "$repo" clean --quiet -fdx
 }
 
 # Restore missing sites. Returns 1 if any site could not be restored.
@@ -146,15 +141,16 @@ sync_package_lists() {
   done
 }
 
-# Rebuild the website when the repository changed. $1 = 1 when all sites are in place.
+# Rebuild the website when the repository or the site state changed. $1 = 1 when all sites are in
+# place (a failing site does not rebuild the same website on every cycle).
 sync_www() {
   local sites_ok="$1" built new feed=packages/package-feed.xml
   built="$(cat "$state/www.commit" 2>/dev/null || true)"
-  if [[ "$built" == "$commit" && -L "$BASE/www" ]]; then
+  if [[ "$built" == "$commit $sites_ok" && -L "$BASE/www" ]]; then
     return
   fi
-  new="$BASE/www.$commit"
-  rm -rf "$new"
+  # a fresh folder each time: the folder being served is never modified
+  new="$BASE/www.$commit.$(date +%s)"
   cp -a "$repo/root" "$new"
   rm -f "$new/$feed"
   if [[ "$sites_ok" == 1 && -f "$repo/root/$feed" ]]; then
@@ -164,13 +160,11 @@ sync_www() {
     install -m 644 "$BASE/www/$feed" "$new/$feed"
   fi
   chmod -R u+rwX,go+rX,go-w "$new"
-  ln -sfn "www.$commit" "$BASE/.www.tmp"
+  ln -sfn "$(basename "$new")" "$BASE/.www.tmp"
   mv -Tf "$BASE/.www.tmp" "$BASE/www"
   # remove older website builds
-  find "$BASE" -maxdepth 1 -name 'www.*' ! -name "www.$commit" -exec rm -rf {} +
-  if [[ "$sites_ok" == 1 ]]; then
-    echo "$commit" >"$state/www.commit"
-  fi
+  find "$BASE" -maxdepth 1 -name 'www.*' ! -name "$(basename "$new")" -exec rm -rf {} +
+  echo "$commit $sites_ok" >"$state/www.commit"
   log "website updated to $commit"
 }
 

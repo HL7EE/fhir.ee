@@ -2,3 +2,4 @@
 .idea
 
 test/.run/
+__pycache__/

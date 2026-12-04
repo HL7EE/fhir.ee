@@ -11,23 +11,20 @@ Usage:
 """
 import argparse
 import glob
-import json
 import os
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from publish import REPO, load_json, releases, semver_key
+
 FEED_PATH = os.path.join(REPO, "root", "packages", "package-feed.xml")
 FEED_URL = "https://fhir.ee/packages/package-feed.xml"
 FEED_TITLE = "HL7 Estonia Packages"
 FEED_DESCRIPTION = "FHIR packages published on fhir.ee"
 CREATOR = "HL7 Estonia"
-
-
-def version_key(version):
-    return tuple(int(p) if p.isdigit() else p for p in version.replace("-", ".").split("."))
 
 
 def rfc822(date):
@@ -39,11 +36,8 @@ def rfc822(date):
 def load_items():
     items = []
     for path in sorted(glob.glob(os.path.join(REPO, "publications", "*", "package-list.json"))):
-        with open(path, encoding="utf-8") as f:
-            pl = json.load(f)
-        for e in pl["list"]:
-            if e.get("status") == "ci-build" or e["version"] == "current":
-                continue
+        pl = load_json(path)
+        for e in releases(pl):
             for field in ("version", "path", "date", "fhirversion"):
                 if not e.get(field):
                     sys.exit(f"{path}: version {e.get('version')} is missing '{field}'")
@@ -55,11 +49,10 @@ def load_items():
                 "fhirversion": e["fhirversion"],
                 "link": e["path"].rstrip("/") + "/package.tgz",
             })
-    keys = [(i["id"], i["version"]) for i in items]
-    dupes = {k for k in keys if keys.count(k) > 1}
+    dupes = [k for k, n in Counter((i["id"], i["version"]) for i in items).items() if n > 1]
     if dupes:
         sys.exit(f"duplicate package versions: {sorted(dupes)}")
-    items.sort(key=lambda i: (i["date"], i["id"], version_key(i["version"])), reverse=True)
+    items.sort(key=lambda i: (i["date"], i["id"], semver_key(i["version"]) or (0,)), reverse=True)
     return items
 
 

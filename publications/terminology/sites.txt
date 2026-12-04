@@ -1,2 +1,2 @@
-# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/ig/terminology/<name>/
+# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/sites/terminology/<name>/
 1.0.0 67406f990d61bb19398b8fc12ba12e3b8bc79569c73f0193d911e0cc22d90c13 https://github.com/HL7EE/fhir.ee/releases/download/legacy-archive/terminology-1.0.0.tgz

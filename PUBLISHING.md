@@ -51,19 +51,19 @@ Status: **proposal**. Pilot IG: **MPI**, followed by **SPD**. **ee-base** (`HL7E
 marks a version as ready, the publisher team starts the publication with a few clicks, and everything else happens
 automatically and the same way every time.
 
-|                                                                            | Now                                                                | Proposed                                                                                                                             |
-|----------------------------------------------------------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| **How a version gets published**                                           | A person builds it and copies files to the server by hand          | The IG team marks the version as ready; the publisher team starts the publication                                                    |
-| **Who decides**                                                            | Whoever has server access                                          | The publisher team: only they can start a publication                                                                                |
-| **Which IGs can be published**                                             | No clear rule                                                      | Only IGs on an agreed list (MPI first, then SPD; ee-base for its next version)                                                       |
-| **Quality check before publishing**                                        | None                                                               | Automatic: the version must have no errors and must not depend on unfinished versions of other guides                                |
-| **Mistakes, e.g. a wrong or repeated version number**                      | Possible, and can overwrite what users already downloaded          | Blocked automatically; a published version can never change                                                                          |
-| **Knowing what was published**                                             | Hard to tell which source a version came from                      | Every version links to its exact source and build                                                                                    |
-| **Backup**                                                                 | Published guides exist only on one server                          | Every published version is stored on GitHub; the server can be restored from it                                                      |
-| **Effort per release**                                                     | Several manual steps on the server                                 | A few clicks; no server work                                                                                                         |
-| **Web address of a guide**                                                 | Several different addresses, some outdated                         | One address per guide, e.g. `https://fhir.ee/mpi`, always showing the latest version; older versions at `https://fhir.ee/mpi/1.5.0/` |
-| **Broken links**                                                           | Unknown pages silently show the fhir.ee home page                  | Unknown pages show "not found"                                                                                                       |
-| **Visibility to the FHIR community** (FHIR package registries, Simplifier) | Works, but the list of versions is edited by hand and partly wrong | The same channels, with an automatically correct list                                                                                |
+|                                                                            | Now                                                                | Proposed                                                                                                                                  |
+|----------------------------------------------------------------------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| **How a version gets published**                                           | A person builds it and copies files to the server by hand          | The IG team marks the version as ready; the publisher team starts the publication                                                         |
+| **Who decides**                                                            | Whoever has server access                                          | The publisher team: only they can start a publication                                                                                     |
+| **Which IGs can be published**                                             | No clear rule                                                      | Only IGs on an agreed list (MPI first, then SPD; ee-base for its next version)                                                            |
+| **Quality check before publishing**                                        | None                                                               | Automatic checks (versions, no dependencies on unfinished guides); the publisher reviews the quality report and decides before publishing |
+| **Mistakes, e.g. a wrong or repeated version number**                      | Possible, and can overwrite what users already downloaded          | Blocked automatically; a published version can never change                                                                               |
+| **Knowing what was published**                                             | Hard to tell which source a version came from                      | Every version links to its exact source and build                                                                                         |
+| **Backup**                                                                 | Published guides exist only on one server                          | Every published version is stored on GitHub; the server can be restored from it                                                           |
+| **Effort per release**                                                     | Several manual steps on the server                                 | A few clicks; no server work                                                                                                              |
+| **Web address of a guide**                                                 | Several different addresses, some outdated                         | One address per guide, e.g. `https://fhir.ee/mpi`, always showing the latest version; older versions at `https://fhir.ee/mpi/1.5.0/`      |
+| **Broken links**                                                           | Unknown pages silently show the fhir.ee home page                  | Unknown pages show "not found"                                                                                                            |
+| **Visibility to the FHIR community** (FHIR package registries, Simplifier) | Works, but the list of versions is edited by hand and partly wrong | The same channels, with an automatically correct list                                                                                     |
 
 **What stays the same**
 
@@ -139,10 +139,30 @@ The run stops if any of these checks fails:
    `patch-old-line` input; it is published but does not become `current`.
 5. **`package-id`, canonical and `path`** match the IG's entry in `igs.yaml`.
 6. **No `current`/`dev` dependencies.**
-7. **IG Publisher `qa.json` reports 0 errors.**
+7. **The built package is the right one:** its id, version and `url` (`https://fhir.ee/<code>/<version>`) match.
+
+**QA errors do not stop the workflow.** IG Publisher QA results (errors, warnings, hints) are reported in the run
+summary and recorded in the Release notes, but whether a version with QA errors is published is a **decision of the
+publisher (person)**, made before starting the publishing run (see 5.5.1).
+
+#### 5.5.1 QA review before publishing
+
+The FHIR community expects a release to have **0 QA errors**, or every remaining error reviewed and explained. Errors in
+a published package reach everyone who validates against it, and a published version never changes.
+
+Before starting a publishing run (`dry-run` off), the publisher:
+
+1. Runs the workflow with `dry-run` on and opens `qa.html` in the build artifact (or the CI build's QA page).
+2. Looks at every **error**: is it caused by the IG content, by the IG Publisher version, or by an external service (for example a terminology server)?
+3. Decides:
+    - **IG errors** (wrong codes, displays, broken references, invalid examples): send back to the IG team; do not publish.
+    - **Known external causes** that do not affect the IG content: may be published; write the reason in the Release
+      notes after the run (edit the Release on GitHub) and inform the owner of the external service.
+    - When unsure, do not publish. A new version is cheap; a wrong published version stays forever.
+4. Also glances at **warnings**: a sudden jump compared to the previous release is worth a question to the IG team.
 
 There is no separate approval step: starting the run is the publication decision. Only people with write access
-to this repo (the publisher team) can start it. The optional `dry-run` input runs the build and all gates without
+to this repo (the publisher team) can start it. The `dry-run` input (on by default) runs the build and all gates without
 publishing anything.
 
 Each Release records the IG commit SHA and the IG Publisher version, so builds are traceable even if a tag is moved.
@@ -206,7 +226,7 @@ flowchart LR
 
     subgraph REPO["fhir.ee repo (GitHub Actions)"]
         dispatch["Run publish.yml<br/>ig=mpi, ref=vX.Y.Z"] --> build["Checkout IG at tag<br/>IG Publisher -publish https://fhir.ee/code/version"]
-        build --> gates{"Gates:<br/>allowlist, versions match,<br/>not yet published,<br/>no current deps, 0 QA errors"}
+        build --> gates{"Gates:<br/>allowlist, versions match,<br/>not yet published,<br/>no current deps, package id/url"}
         gates -->|fail| stop["Run stops"]
         gates -->|pass| release["GitHub Release code-X.Y.Z<br/>code-X.Y.Z.tgz"]
         release --> meta["Commit package-list.json, sites.txt<br/>+ regenerated package-feed.xml"]
@@ -242,23 +262,27 @@ flowchart LR
 1. Set `version:` in `sushi-config.yaml` to the new version, e.g. `1.6.0`, and set `releaseLabel`/`status` appropriately.
 2. Update `publication-request.json`: `version`, `path` (`https://fhir.ee/<code>/<version>`), `status`, `sequence`, `desc`.
 3. Pin all dependencies to fixed versions (no `current`/`dev`).
-4. Check that the CI build is green with **0 errors** in QA (GitHub Pages or build.fhir.org).
+4. Check the QA page of the CI build (GitHub Pages or build.fhir.org): aim for **0 errors**; for any error that remains,
+   tell the publisher team why (for example an external terminology server problem).
 5. Merge to the default branch.
 6. Tag the merge commit `vX.Y.Z` and push the tag (optionally create a GitHub Release for it).
 7. Ask the publisher team to publish `<code>` at `vX.Y.Z`.
 
 ### 7.3 Each release: publisher team (in this repo)
 
-1. Open **Actions → publish → Run workflow** with `ig=<code>` and `ref=vX.Y.Z`.
-   Set `patch-old-line` only for a fix on an older version line. Set `dry-run` to check a release without publishing it.
+1. Open **Actions → publish → Run workflow** with `ig=<code>` and `ref=vX.Y.Z`, `dry-run` on (the default; a branch is
+   accepted, so this works before tagging). Set `patch-old-line` only for a fix on an older version line.
 2. Wait for the build and gates. If a gate fails, nothing is published: send the log to the IG team and stop.
-3. When all gates pass, the workflow creates the Release `<code>-X.Y.Z` and commits `package-list.json`, `sites.txt` and the feed.
-4. Within a few minutes the server sync publishes it. Check:
+3. **Review QA** in the run summary and in `qa.html` of the build artifact, and **decide whether to publish**
+   (section 5.5.1). The workflow does not stop on QA errors; this decision is yours.
+4. Run the workflow again with `dry-run` **off**. It creates the Release `<code>-X.Y.Z` (QA counts in the notes) and commits
+   `package-list.json`, `sites.txt` and the feed. If you published with QA errors, add the reason to the Release notes.
+5. Within a few minutes the server sync publishes it. Check:
     - `https://fhir.ee/<code>/X.Y.Z/` opens the IG,
     - `https://fhir.ee/<code>/X.Y.Z/package.tgz` downloads,
     - `https://fhir.ee/<code>/` shows the new version (unless it is a `patch-old-line` release),
     - `https://fhir.ee/packages/package-feed.xml` contains `ee.fhir.<code>#X.Y.Z`.
-5. Within hours, check `https://packages2.fhir.org/packages/ee.fhir.<code>`; Simplifier follows later.
+6. Within hours, check `https://packages2.fhir.org/packages/ee.fhir.<code>`; Simplifier follows later.
 
 ### 7.4 Rules
 
@@ -268,15 +292,15 @@ flowchart LR
 
 ## 8. Rollout
 
-| Phase         | Work                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0. Safety     | `tools/migration/archive-legacy.sh` packs all 26 published folders on the server (read-only) into an offline backup, uploads the latest release of each IG to the Release `legacy-archive`, and writes `publications/<code>/sites.txt`. Remove `update_root_folder.sh`.                                                                                                                                                                                |
-| 1. Foundation | **Done in this repo:** `igs.yaml`; `publications/{mpi,base,terminology}/package-list.json` imported from the server; `tools/gen_feed.py` (feed identical to the live one, plus the missing terminology 0.2.1); `check.yml`. **Done:** `server/` (sync container, nginx reload units, generic nginx config), `test/run.sh` (end-to-end, passing), CI jobs. **Next:** install on hl7ee, check on a preview port, switch nginx over (`server/README.md`). |
-| 2. MPI pilot  | Add `publish.yml` and publish the next MPI release with it. Change MPI `main.yml` to a plain CI build (drop `-publish`, or use smart-base `ghbuild`).                                                                                                                                                                                                                                                                                                  |
-| 3. SPD        | Pin `hl7.fhir.uv.extensions`, add `publication-request.json`, tag `v1.0.0`, publish.                                                                                                                                                                                                                                                                                                                                                                   |
-| 3b. ee-base   | Next ee-base version: same CI change as MPI (`master.yml` also builds with the release `-publish` URL), add `publication-request.json`, tag, publish.                                                                                                                                                                                                                                                                                                  |
-| 3c. Cleanup   | Remove everything the new process makes irrelevant; see section 9. Repo cleanup can start once `legacy-archive` exists; the old server folders once nginx serves from `/srv/fhir.ee` (the obsolete script and its copy folder go in Phase 0).                                                                                                                                                                                                          |
-| 4. Optional   | Auto-trigger from IG GitHub Releases (needs a GitHub App token for cross-repo dispatch). Scheduled report of IGs whose `main` version is ahead of the latest published one. Redirects for canonical resource URLs (`/mpi/StructureDefinition/x` → `StructureDefinition-x.html`).                                                                                                                                                                       |
+| Phase         | Work                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0. Safety     | `tools/migration/archive-legacy.sh` packs all 26 published folders on the server (read-only) into an offline backup, uploads the latest release of each IG to the Release `legacy-archive`, and writes `publications/<code>/sites.txt`. Remove `update_root_folder.sh`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| 1. Foundation | **Done in this repo:** `igs.yaml`; `publications/{mpi,base,terminology}/package-list.json` imported from the server; `tools/gen_feed.py` (feed identical to the live one, plus the missing terminology 0.2.1); `check.yml`. **Done:** `server/` (sync container, nginx reload units, generic nginx config), `test/run.sh` (end-to-end, passing), CI jobs. **Installed on hl7ee (2026-12-04):** Docker, `fhirsync`, legacy copy in `/srv/fhir.ee/legacy/`, sync container following `publication-pipeline`, reload watcher, preview on `127.0.0.1:8081` (all checks pass). **Next:** merge to `main`, set `BRANCH=main`, switch nginx over (`server/README.md`). |
+| 2. MPI pilot  | **Done:** `publish.yml` and `tools/publish.py` (gates tested locally against the MPI 1.6.0 branch). MPI 1.6.0 prepared in `TEHIK-EE/ig-ee-mpi` branch `release-1.6.0` (version, `publication-request.json`, CI without `-publish`, `_publish.sh` removed). **Next:** merge fhir.ee to `main` (needed to run `publish.yml`), dry run, merge MPI branch, tag `v1.6.0`, publish.                                                                                                                                                                                                                                                                                   |
+| 3. SPD        | Pin `hl7.fhir.uv.extensions`, add `publication-request.json`, tag `v1.0.0`, publish.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 3b. ee-base   | Next ee-base version: same CI change as MPI (`master.yml` also builds with the release `-publish` URL), add `publication-request.json`, tag, publish.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 3c. Cleanup   | Remove everything the new process makes irrelevant; see section 9. Repo cleanup can start once `legacy-archive` exists; the old server folders once nginx serves from `/srv/fhir.ee` (the obsolete script and its copy folder go in Phase 0).                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 4. Optional   | Auto-trigger from IG GitHub Releases (needs a GitHub App token for cross-repo dispatch). Scheduled report of IGs whose `main` version is ahead of the latest published one. Redirects for canonical resource URLs (`/mpi/StructureDefinition/x` → `StructureDefinition-x.html`).                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## 9. Cleanup
 

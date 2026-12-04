@@ -1,0 +1,193 @@
+name: publish
+
+# Publishes one version of an IG listed in igs.yaml on https://fhir.ee.
+# Started by the publisher team (Actions -> publish -> Run workflow). Starting it is the publication
+# decision; there is no separate approval. See PUBLISHING.md, section 7.3.
+#
+# dry-run (default): build and all gates, nothing is published; the built site is attached to the
+# run as an artifact for review. A branch is accepted as ref in a dry run, so a release can be
+# checked before it is tagged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ig:
+        description: "IG code from igs.yaml (e.g. mpi)"
+        required: true
+        type: string
+      ref:
+        description: "Release tag in the IG repository (e.g. v1.6.0); a branch only for a dry run"
+        required: true
+        type: string
+      dry-run:
+        description: "Build and check only, publish nothing"
+        type: boolean
+        default: true
+      patch-old-line:
+        description: "Publish a version lower than the latest release (it does not become current)"
+        type: boolean
+        default: false
+
+# one publication at a time
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      IG: ${{ inputs.ig }}
+      REF: ${{ inputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+      PUBLISHER_IMAGE: hl7fhir/ig-publisher-base:latest
+    steps:
+      - name: Checkout fhir.ee
+        uses: actions/checkout@v4
+
+      - name: Read IG settings
+        id: cfg
+        run: |
+          [[ "$IG" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::invalid IG code '$IG'"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/pub"
+          yq -o=json igs.yaml >"$RUNNER_TEMP/pub/igs.json"
+          repo="$(jq -r --arg ig "$IG" '.[$ig].repo // empty' "$RUNNER_TEMP/pub/igs.json")"
+          [[ -n "$repo" ]] || { echo "::error::IG '$IG' is not listed in igs.yaml"; exit 1; }
+          echo "repo=$repo" >>"$GITHUB_OUTPUT"
+          echo "default_branch=$(gh api "repos/$repo" --jq .default_branch)" >>"$GITHUB_OUTPUT"
+
+      - name: Checkout IG ${{ steps.cfg.outputs.repo }} @ ${{ inputs.ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.cfg.outputs.repo }}
+          ref: ${{ inputs.ref }}
+          path: ig
+          fetch-depth: 0          # history for the tag and default-branch gates ...
+          filter: blob:none       # ... without the contents of old commits
+          persist-credentials: false
+
+      - name: Gates (before build)
+        id: check
+        run: |
+          yq -o=json ig/sushi-config.yaml >"$RUNNER_TEMP/pub/sushi.json"
+          args=()
+          [[ "${{ inputs.dry-run }}" == true ]] && args+=(--dry-run)
+          [[ "${{ inputs.patch-old-line }}" == true ]] && args+=(--patch-old-line)
+          python3 tools/publish.py check --ig "$IG" --igs "$RUNNER_TEMP/pub/igs.json" \
+            --sushi "$RUNNER_TEMP/pub/sushi.json" --ig-dir ig --ref "$REF" \
+            --default-branch "${{ steps.cfg.outputs.default_branch }}" "${args[@]}"
+
+      - name: Build with IG Publisher (-publish ${{ steps.check.outputs.path }})
+        env:
+          PUBLISH_URL: ${{ steps.check.outputs.path }}
+          TX: ${{ steps.check.outputs.tx }}
+        run: |
+          docker pull -q "$PUBLISHER_IMAGE" & pull=$!
+          curl -fsSL https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar \
+            -o "$RUNNER_TEMP/publisher.jar"
+          wait "$pull"
+          extra=()
+          [[ -n "$TX" ]] && extra+=(-tx "$TX")
+          # a local template (ig.ini "template = #name") must be trusted explicitly
+          tpl="$(sed -n 's/^[[:space:]]*template[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p' ig/ig.ini | head -1)"
+          [[ "$tpl" == \#* ]] && extra+=(-trust-template "$tpl")
+          docker run --rm -v "$PWD/ig:/ig" -v "$RUNNER_TEMP/publisher.jar:/publisher.jar:ro" -w /ig \
+            "$PUBLISHER_IMAGE" \
+            java -Xmx6g -jar /publisher.jar -ig /ig -publish "$PUBLISH_URL" \
+              -package-cache-folder /ig/.fhir-package-cache "${extra[@]}"
+          # the publisher container runs as root
+          sudo chown -R "$(id -u):$(id -g)" ig
+
+      - name: Gates (after build)
+        id: verify
+        run: |
+          python3 tools/publish.py verify --qa ig/output/qa.json --package ig/output/package.tgz \
+            --package-id "${{ steps.check.outputs.package_id }}" --version "${{ steps.check.outputs.version }}" \
+            --path "${{ steps.check.outputs.path }}"
+
+      - name: Pack site
+        id: pack
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          asset="$RUNNER_TEMP/pub/$TAG.tgz"
+          tar -C ig/output -czf "$asset" .
+          echo "asset=$asset" >>"$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$asset" | cut -d' ' -f1)" >>"$GITHUB_OUTPUT"
+
+      - name: Upload build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.check.outputs.tag }}${{ inputs.dry-run && '-dry-run' || '' }}
+          path: ${{ steps.pack.outputs.asset }}
+          compression-level: 0    # already a .tgz
+          retention-days: 14
+
+      - name: Summary
+        run: |
+          {
+            echo "### ${{ steps.check.outputs.package_id }}#${{ steps.check.outputs.version }} ${{ inputs.dry-run && '(dry run, not published)' || '' }}"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Source | ${{ steps.cfg.outputs.repo }} @ \`$REF\` (\`${{ steps.check.outputs.sha }}\`) |"
+            echo "| URL | ${{ steps.check.outputs.path }} |"
+            echo "| FHIR | ${{ steps.verify.outputs.fhirversion }} |"
+            echo "| IG Publisher | ${{ steps.verify.outputs.publisher }} |"
+            echo "| QA | ${{ steps.verify.outputs.errs }} errors, ${{ steps.verify.outputs.warnings }} warnings, ${{ steps.verify.outputs.hints }} hints |"
+            echo "| Site archive | \`${{ steps.pack.outputs.sha256 }}\` |"
+            if [[ "${{ steps.verify.outputs.errs }}" != 0 ]]; then
+              echo
+              echo "> [!WARNING]"
+              echo "> ${{ steps.verify.outputs.errs }} QA errors. Review \`qa.html\` in the build artifact and decide before publishing (PUBLISHING.md, section 5.5.1)."
+            fi
+          } >>"$GITHUB_STEP_SUMMARY"
+
+      # ---- publication (skipped in a dry run) ----
+      - name: Create GitHub Release ${{ steps.check.outputs.tag }}
+        if: ${{ !inputs.dry-run }}
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          gh release create "$TAG" "${{ steps.pack.outputs.asset }}" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest=${{ !inputs.patch-old-line }} \
+            --title "${{ steps.check.outputs.package_id }} ${{ steps.check.outputs.version }}" \
+            --notes "Published site of ${{ steps.check.outputs.package_id }}#${{ steps.check.outputs.version }} at ${{ steps.check.outputs.path }}.
+
+          - Source: ${{ steps.cfg.outputs.repo }} @ $REF (${{ steps.check.outputs.sha }})
+          - IG Publisher: ${{ steps.verify.outputs.publisher }}
+          - QA: ${{ steps.verify.outputs.errs }} errors, ${{ steps.verify.outputs.warnings }} warnings, ${{ steps.verify.outputs.hints }} hints
+          - Published by: ${{ github.actor }}
+          - sha256: ${{ steps.pack.outputs.sha256 }}
+
+          Published versions never change. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Record publication and regenerate feed
+        if: ${{ !inputs.dry-run }}
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          args=()
+          [[ "${{ inputs.patch-old-line }}" == true ]] && args+=(--patch-old-line)
+          python3 tools/publish.py record --ig "$IG" --igs "$RUNNER_TEMP/pub/igs.json" \
+            --pubreq ig/publication-request.json --sushi "$RUNNER_TEMP/pub/sushi.json" --version "${{ steps.check.outputs.version }}" \
+            --path "${{ steps.check.outputs.path }}" --fhirversion "${{ steps.verify.outputs.fhirversion }}" \
+            --sha256 "${{ steps.pack.outputs.sha256 }}" \
+            --asset-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$TAG.tgz" "${args[@]}"
+          python3 tools/gen_feed.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publications root/packages/package-feed.xml
+          git commit -m "publish ${{ steps.check.outputs.package_id }}#${{ steps.check.outputs.version }}" \
+            -m "Source: ${{ steps.cfg.outputs.repo }} @ $REF (${{ steps.check.outputs.sha }})"
+          for _ in 1 2 3; do
+            git pull --rebase --quiet origin "$GITHUB_REF_NAME" && git push --quiet origin "HEAD:$GITHUB_REF_NAME" &&
+              { git log -1 --oneline; exit 0; }
+            sleep 5
+          done
+          echo "::error::could not push the publication record; the Release exists, fix and push publications/ by hand"
+          exit 1

@@ -1,2 +1,2 @@
-# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/ig/base/<name>/
+# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/sites/base/<name>/
 2.0.0 96ff50152008182d22b83f75a65459b205850c06f3238472d0237e6b88988f2c https://github.com/HL7EE/fhir.ee/releases/download/legacy-archive/base-2.0.0.tgz

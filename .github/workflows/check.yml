@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck server/sync/fhir-ee-sync.sh server/sync/loop.sh test/run.sh tools/migration/archive-legacy.sh
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
 
   server:
     # Sync + nginx end to end: restores the published sites from GitHub Releases, validates the

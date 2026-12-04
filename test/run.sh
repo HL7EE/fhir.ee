@@ -10,9 +10,9 @@ BASE="$RUN/base"
 PORT="${PORT:-18080}"
 NAME="fhir-ee-test-nginx"
 NGINX_IMAGE="${NGINX_IMAGE:-nginx:1.18-alpine}"
-SYNC_IMAGE="${SYNC_IMAGE:-alpine:3.20}"   # only used to modify the test repo
 
 cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+sha() { { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1; }
 trap cleanup EXIT
 cleanup
 
@@ -108,10 +108,11 @@ echo "feed items: $n"
 
 # A site that cannot be restored (bad checksum) must not let a new feed through
 echo "== sync with a broken site (expect an error and the previous feed)"
-before="$(sha256sum <<<"$feed" 2>/dev/null || shasum -a 256 <<<"$feed")"
+before="$(sha <<<"$feed")"
 # change the repo inside a container: host-side git changes are not always visible in the podman VM in time
-docker run --rm -v "$BASE:/srv/fhir.ee" "$SYNC_IMAGE" sh -c '
-  apk add -q --no-cache git >/dev/null && git config --global --add safe.directory "*" && cd /srv/fhir.ee/repo &&
+docker run --rm --entrypoint sh -v "$BASE:/srv/fhir.ee" \
+  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' fhir-ee-sync:test -c '
+  cd /srv/fhir.ee/repo &&
   url="$(awk "\$1 == \"1.5.0\" {print \$3}" publications/mpi/sites.txt)" &&
   echo "9.9.9 0000000000000000000000000000000000000000000000000000000000000000 $url" >>publications/mpi/sites.txt &&
   echo "<!-- changed -->" >>root/packages/package-feed.xml &&
@@ -123,8 +124,8 @@ elif grep -q "mpi/9.9.9: checksum mismatch" <<<"$out"; then
 else
   echo "FAIL  sync failed for another reason:"; echo "$out"; fail=1
 fi
-after="$(curl -s "http://localhost:$PORT/packages/package-feed.xml" | { sha256sum 2>/dev/null || shasum -a 256; })"
-if [[ "${before%% *}" == "${after%% *}" ]]; then echo "ok    previous feed kept"; else echo "FAIL  feed changed"; fail=1; fi
+after="$(curl -s "http://localhost:$PORT/packages/package-feed.xml" | sha)"
+if [[ "$before" == "$after" ]]; then echo "ok    previous feed kept"; else echo "FAIL  feed changed"; fail=1; fi
 check /mpi/9.9.9/                              404
 check /mpi/1.5.0/site/package.tgz              200
 

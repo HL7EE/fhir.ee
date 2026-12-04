@@ -28,9 +28,8 @@ list_names() { # $1 = server folder
 }
 
 latest() { # $1 = IG code -> version of the current release
-  python3 -I -c 'import json,sys
-pl = json.load(open(sys.argv[1], encoding="utf-8"))
-print(next(e["version"] for e in pl["list"] if e.get("current") and e.get("status") != "ci-build"))' \
+  # same rule as server/sync/fhir-ee-sync.sh
+  jq -er '[.list[] | select(.current == true and .status != "ci-build")][0].version' \
     "$ROOT/publications/$1/package-list.json"
 }
 
@@ -59,7 +58,6 @@ existing="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].
 for m in $MAP; do
   dir="${m%%:*}"; code="${m##*:}"
   out="$ROOT/publications/$code/sites.txt"
-  mkdir -p "$(dirname "$out")"
   keep="$(latest "$code")"
   tmp="$(mktemp)"
   for name in $(list_names "$dir"); do
@@ -88,7 +86,7 @@ for m in $MAP; do
   done
   (cd "$WORK" && shasum -a 256 "$code"-*.tgz) >"$WORK/$code.sha256"
   {
-    echo "# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/ig/$code/<name>/"
+    echo "# <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/sites/$code/<name>/"
     sort "$tmp"
   } >"$out"
   rm -f "$tmp"
