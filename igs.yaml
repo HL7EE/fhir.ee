@@ -10,7 +10,7 @@
 #   ci          CI build location (GitHub Pages or build.fhir.org), used as the ci-build entry
 #   tx          optional terminology server passed to the IG Publisher (-tx)
 #
-# Frozen IGs (published earlier, no new versions; history kept in publications/):
+# Frozen IGs (no new versions; history in publications/):
 #   terminology  ee.fhir.terminology  HL7EE/ig-ee-terminology (deprecated)
 
 base:

@@ -8,54 +8,38 @@
   <link rel="alternate" type="application/rss+xml" title="HL7 Estonia Packages" href="/packages/package-feed.xml">
 </head>
 <body>
-  <header>
-    <h1>fhir.ee</h1>
-    <p class="lead">Estonian FHIR Implementation Guides, published by HL7 Estonia.</p>
-  </header>
-  <main>
-    <p>Every IG version published here is permanent: its pages and its FHIR package never change.
-      The canonical URL of an IG always shows its latest release.</p>
+  <h1>fhir.ee</h1>
+  <p class="muted">Estonian FHIR Implementation Guides, published by HL7 Estonia. Published versions never change.</p>
 
-    <h2>Implementation Guides</h2>
-    <table>
-      <tr><th>IG</th><th>Package</th><th>Published</th><th>Development build</th></tr>
-      <tr>
-        <td>Estonian Base</td><td><code>ee.fhir.base</code></td>
-        <td><a href="/base/">fhir.ee/base</a> · <a href="/base/package-list.json">versions</a></td>
-        <td><a href="https://ig.hl7.fhir.ee/ig-ee-base/">CI build</a></td>
-      </tr>
-      <tr>
-        <td>Master Patient Index</td><td><code>ee.fhir.mpi</code></td>
-        <td><a href="/mpi/">fhir.ee/mpi</a> · <a href="/mpi/package-list.json">versions</a></td>
-        <td><a href="https://github.tehik.ee/ig-ee-mpi/">CI build</a></td>
-      </tr>
-      <tr>
-        <td>Service Provider Directory</td><td><code>ee.fhir.spd</code></td>
-        <td class="muted">not yet published</td>
-        <td><a href="https://build.fhir.org/ig/TEHIK-EE/ig-ee-spd/">CI build</a></td>
-      </tr>
-      <tr>
-        <td>Terminology <span class="muted">(frozen)</span></td><td><code>ee.fhir.terminology</code></td>
-        <td><a href="/terminology/">fhir.ee/terminology</a> · <a href="/terminology/package-list.json">versions</a></td>
-        <td class="muted">–</td>
-      </tr>
-    </table>
+  <table>
+    <tr><th>IG</th><th>Package</th><th>Published</th><th>Registries</th><th>Development</th></tr>
+    <tr>
+      <td>Estonian Base</td><td><code>ee.fhir.base</code></td>
+      <td><a href="/base/">current</a> · <a href="/base/package-list.json">versions</a></td>
+      <td><a href="https://packages2.fhir.org/packages/ee.fhir.base">packages2</a> · <a href="https://simplifier.net/packages/ee.fhir.base">Simplifier</a></td>
+      <td><a href="https://ig.hl7.fhir.ee/ig-ee-base/">CI build</a></td>
+    </tr>
+    <tr>
+      <td>Master Patient Index</td><td><code>ee.fhir.mpi</code></td>
+      <td><a href="/mpi/">current</a> · <a href="/mpi/package-list.json">versions</a></td>
+      <td><a href="https://packages2.fhir.org/packages/ee.fhir.mpi">packages2</a> · <a href="https://simplifier.net/packages/ee.fhir.mpi">Simplifier</a></td>
+      <td><a href="https://github.tehik.ee/ig-ee-mpi/">CI build</a></td>
+    </tr>
+    <tr>
+      <td>Service Provider Directory</td><td><code>ee.fhir.spd</code></td>
+      <td><a href="/spd/">current</a> · <a href="/spd/package-list.json">versions</a></td>
+      <td><a href="https://packages2.fhir.org/packages/ee.fhir.spd">packages2</a> · <a href="https://simplifier.net/packages/ee.fhir.spd">Simplifier</a></td>
+      <td><a href="https://build.fhir.org/ig/TEHIK-EE/ig-ee-spd/">CI build</a></td>
+    </tr>
+    <tr>
+      <td>Terminology <span class="muted">(frozen)</span></td><td><code>ee.fhir.terminology</code></td>
+      <td><a href="/terminology/">current</a> · <a href="/terminology/package-list.json">versions</a></td>
+      <td><a href="https://packages2.fhir.org/packages/ee.fhir.terminology">packages2</a> · <a href="https://simplifier.net/packages/ee.fhir.terminology">Simplifier</a></td>
+      <td class="muted">–</td>
+    </tr>
+  </table>
 
-    <h2>Using the packages</h2>
-    <p>The packages are in the FHIR package registries (<a href="https://packages2.fhir.org">packages2.fhir.org</a>
-      and <a href="https://simplifier.net">Simplifier</a>), so tools find them by id and version, for example
-      <code>ee.fhir.base: 2.0.0</code> in <code>sushi-config.yaml</code>. Depend on published versions only;
-      development builds change at any time.
-      New versions are announced in the <a href="/packages/package-feed.xml">package feed</a>.</p>
-
-    <h2>Identifier systems</h2>
-    <p>Identifier system URIs such as <code>https://fhir.ee/sid/pid/est/ni</code> are described under
-      <a href="/sid/">fhir.ee/sid</a>.</p>
-
-    <h2>Contact</h2>
-    <p><a href="mailto:info@hl7.ee">info@hl7.ee</a> · <a href="https://www.hl7.ee/">HL7 Estonia</a> ·
-      <a href="https://github.com/HL7EE/fhir.ee">source of this site</a></p>
-  </main>
-  <footer>HL7 Estonia</footer>
+  <p>Depend on a published version, e.g. <code>ee.fhir.base: 2.0.0</code> in <code>sushi-config.yaml</code>.
+    New versions are announced in the <a href="/packages/package-feed.xml">package feed</a>.</p>
 </body>
 </html>

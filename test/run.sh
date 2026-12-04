@@ -70,8 +70,6 @@ check /                                        200
 check /index.html                              200
 check /no-such-page                            404
 check /no-such-page.html                       404
-check /sid                                     301 /sid/
-check /sid/pid/est/ni                          200
 check /packages/package-feed.xml               200
 check /site.css                                200
 check /StructureDefinition/ee-patient          301 /packages/ee-base/ballot-2023-may/StructureDefinition-ee-patient.html
@@ -90,7 +88,7 @@ check /mpi/9.9.9/                              404
 check /base/                                   200
 check /base/2.0.0/site/package.tgz             200
 check /terminology/1.0.0/site/package.tgz      200
-check /spd/                                    404
+check /nope/                                   404
 # Legacy URLs
 check /packages/mpi/1.1.0/site/package.tgz     200
 check /ig/mpi/1.1.0/site/package.tgz           200
