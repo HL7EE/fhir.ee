@@ -12,14 +12,23 @@
       "current": true
     },
     {
+      "version": "1.6.0",
+      "date": "2026-12-04",
+      "desc": "Trial use release 1.6.0",
+      "path": "https://fhir.ee/mpi/1.6.0",
+      "status": "trial-use",
+      "sequence": "STU 1",
+      "fhirversion": "5.0.0",
+      "current": true
+    },
+    {
       "version": "1.5.0",
       "date": "2025-10-31",
       "desc": "Trial use release 1.5.0",
       "path": "https://fhir.ee/packages/mpi/1.5.0/site",
       "status": "trial-use",
       "sequence": "STU 1",
-      "fhirversion": "5.0.0",
-      "current": true
+      "fhirversion": "5.0.0"
     },
     {
       "version": "1.4.0",

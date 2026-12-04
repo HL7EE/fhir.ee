@@ -1,2 +1,3 @@
 # <name> <sha256> <url> - published site folders, restored to /srv/fhir.ee/sites/mpi/<name>/
 1.5.0 e308bcf2d86ba3a3306fe9907c03e3dde1498cce3a104070ff953aef29243568 https://github.com/HL7EE/fhir.ee/releases/download/legacy-archive/mpi-1.5.0.tgz
+1.6.0 7c24a6c4d90bc9bc0c51b86de359dc6b66eb3ebe0d5657bc9fbfae4fe0b06fdd https://github.com/HL7EE/fhir.ee/releases/download/mpi-1.6.0/mpi-1.6.0.tgz
